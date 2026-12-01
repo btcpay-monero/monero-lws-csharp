@@ -1,22 +1,33 @@
-﻿
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monero.Lws", "Monero.Lws\Monero.Lws.csproj", "{55618F50-3CC1-4405-ABB0-53E3802C13E1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monero.Lws.IntegrationTests", "Monero.Lws.IntegrationTests\Monero.Lws.IntegrationTests.csproj", "{12D7738B-5E39-454E-8C7C-BCF9673E7842}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monero.Crypto", "Monero.Crypto\Monero.Crypto.csproj", "{A3C1F2B4-7D5E-4E8A-9B26-1F4C8D3E5A70}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monero.Lws.UnitTests", "Monero.Lws.UnitTests\Monero.Lws.UnitTests.csproj", "{5E9B7C21-3A4D-4F6B-8C10-2D7E9A1B4C63}"
+EndProject
 Global
-	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Debug|Any CPU = Debug|Any CPU
-		Release|Any CPU = Release|Any CPU
-	EndGlobalSection
-	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{55618F50-3CC1-4405-ABB0-53E3802C13E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{55618F50-3CC1-4405-ABB0-53E3802C13E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{55618F50-3CC1-4405-ABB0-53E3802C13E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{55618F50-3CC1-4405-ABB0-53E3802C13E1}.Release|Any CPU.Build.0 = Release|Any CPU
-		{12D7738B-5E39-454E-8C7C-BCF9673E7842}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{12D7738B-5E39-454E-8C7C-BCF9673E7842}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{12D7738B-5E39-454E-8C7C-BCF9673E7842}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{12D7738B-5E39-454E-8C7C-BCF9673E7842}.Release|Any CPU.Build.0 = Release|Any CPU
-	EndGlobalSection
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+       Debug|Any CPU = Debug|Any CPU
+       Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+       {55618F50-3CC1-4405-ABB0-53E3802C13E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+       {55618F50-3CC1-4405-ABB0-53E3802C13E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+       {55618F50-3CC1-4405-ABB0-53E3802C13E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+       {55618F50-3CC1-4405-ABB0-53E3802C13E1}.Release|Any CPU.Build.0 = Release|Any CPU
+       {12D7738B-5E39-454E-8C7C-BCF9673E7842}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+       {12D7738B-5E39-454E-8C7C-BCF9673E7842}.Debug|Any CPU.Build.0 = Debug|Any CPU
+       {12D7738B-5E39-454E-8C7C-BCF9673E7842}.Release|Any CPU.ActiveCfg = Release|Any CPU
+       {12D7738B-5E39-454E-8C7C-BCF9673E7842}.Release|Any CPU.Build.0 = Release|Any CPU
+       {A3C1F2B4-7D5E-4E8A-9B26-1F4C8D3E5A70}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+       {A3C1F2B4-7D5E-4E8A-9B26-1F4C8D3E5A70}.Debug|Any CPU.Build.0 = Debug|Any CPU
+       {A3C1F2B4-7D5E-4E8A-9B26-1F4C8D3E5A70}.Release|Any CPU.ActiveCfg = Release|Any CPU
+       {A3C1F2B4-7D5E-4E8A-9B26-1F4C8D3E5A70}.Release|Any CPU.Build.0 = Release|Any CPU
+       {5E9B7C21-3A4D-4F6B-8C10-2D7E9A1B4C63}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+       {5E9B7C21-3A4D-4F6B-8C10-2D7E9A1B4C63}.Debug|Any CPU.Build.0 = Debug|Any CPU
+       {5E9B7C21-3A4D-4F6B-8C10-2D7E9A1B4C63}.Release|Any CPU.ActiveCfg = Release|Any CPU
+       {5E9B7C21-3A4D-4F6B-8C10-2D7E9A1B4C63}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
 EndGlobal

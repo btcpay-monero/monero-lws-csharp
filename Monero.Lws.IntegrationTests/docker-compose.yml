@@ -6,9 +6,11 @@ services:
       dockerfile: Monero.Lws.IntegrationTests/Dockerfile
     environment:
       XMR_LWS_URI: http://lws:8443
+      XMR_WALLET_RPC_URI: http://wallet:18083
       TESTS_INCONTAINER: "true"
     depends_on:
       - lws
+      - wallet
     extra_hosts:
       - "tests:127.0.0.1"
     volumes:
@@ -21,6 +23,7 @@ services:
     command: [ "/bin/sh", "-c", "trap : TERM INT; while :; do echo Ready to code and debug like a rockstar!!!; sleep 2073600; done & wait" ]
     depends_on:
       - lws
+      - wallet
 
   node_1:
     image: btcpayserver/monero:0.18.5.4
@@ -112,7 +115,26 @@ services:
     depends_on:
       - node_2
 
+  wallet:
+    image: btcpayserver/monero:0.18.5.4
+    container_name: wallet
+    command: [
+      "monero-wallet-rpc",
+      "--offline",
+      "--rpc-bind-ip=0.0.0.0",
+      "--rpc-bind-port=18083",
+      "--confirm-external-bind",
+      "--disable-rpc-login",
+      "--non-interactive",
+      "--wallet-dir=/wallet"
+    ]
+    volumes:
+      - xmr_wallet:/wallet
+    ports:
+      - "18083:18083"
+
 volumes:
   xmr_node_1_data:
   xmr_node_2_data:
   xmr_lws_data:
+  xmr_wallet:
