@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 
-namespace Monero.Lws.Crypto;
+namespace Monero.Lws.Crypto.Hash;
 
 /// <summary>Original Keccak-256 (padding 0x01).</summary>
 public static class Keccak

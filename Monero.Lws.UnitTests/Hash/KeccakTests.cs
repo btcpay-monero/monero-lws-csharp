@@ -1,12 +1,12 @@
 using System.Text;
 
-using Monero.Lws.Crypto;
+using Monero.Lws.Crypto.Hash;
 
 using Org.BouncyCastle.Crypto.Digests;
 
 using Xunit;
 
-namespace Monero.Lws.UnitTests;
+namespace Monero.Lws.UnitTests.Hash;
 
 public class KeccakTests
 {
