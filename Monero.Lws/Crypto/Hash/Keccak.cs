@@ -73,47 +73,55 @@ public static class Keccak
 
         for (var round = 0; round < 24; round++)
         {
-            // Theta
-            for (var i = 0; i < 5; i++)
-            {
-                bc[i] = st[i] ^ st[i + 5] ^ st[i + 10] ^ st[i + 15] ^ st[i + 20];
-            }
+            Theta(st, bc);
+            RhoPi(st);
+            Chi(st, bc);
+            st[0] ^= RoundConstants[round]; // Iota
+        }
+    }
 
-            for (var i = 0; i < 5; i++)
-            {
-                var t = bc[(i + 4) % 5] ^ BitOperations.RotateLeft(bc[(i + 1) % 5], 1);
-                for (var j = 0; j < 25; j += 5)
-                {
-                    st[j + i] ^= t;
-                }
-            }
+    private static void Theta(Span<ulong> st, Span<ulong> bc)
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            bc[i] = st[i] ^ st[i + 5] ^ st[i + 10] ^ st[i + 15] ^ st[i + 20];
+        }
 
-            // Rho + Pi
-            var cur = st[1];
-            for (var i = 0; i < 24; i++)
-            {
-                var j = PiLanes[i];
-                var tmp = st[j];
-                st[j] = BitOperations.RotateLeft(cur, RotationOffsets[i]);
-                cur = tmp;
-            }
-
-            // Chi
+        for (var i = 0; i < 5; i++)
+        {
+            var t = bc[(i + 4) % 5] ^ BitOperations.RotateLeft(bc[(i + 1) % 5], 1);
             for (var j = 0; j < 25; j += 5)
             {
-                for (var i = 0; i < 5; i++)
-                {
-                    bc[i] = st[j + i];
-                }
+                st[j + i] ^= t;
+            }
+        }
+    }
 
-                for (var i = 0; i < 5; i++)
-                {
-                    st[j + i] ^= ~bc[(i + 1) % 5] & bc[(i + 2) % 5];
-                }
+    private static void RhoPi(Span<ulong> st)
+    {
+        var cur = st[1];
+        for (var i = 0; i < 24; i++)
+        {
+            var j = PiLanes[i];
+            var tmp = st[j];
+            st[j] = BitOperations.RotateLeft(cur, RotationOffsets[i]);
+            cur = tmp;
+        }
+    }
+
+    private static void Chi(Span<ulong> st, Span<ulong> bc)
+    {
+        for (var j = 0; j < 25; j += 5)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                bc[i] = st[j + i];
             }
 
-            // Iota
-            st[0] ^= RoundConstants[round];
+            for (var i = 0; i < 5; i++)
+            {
+                st[j + i] ^= ~bc[(i + 1) % 5] & bc[(i + 2) % 5];
+            }
         }
     }
 }

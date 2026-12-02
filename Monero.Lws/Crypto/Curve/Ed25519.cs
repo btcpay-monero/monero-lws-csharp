@@ -54,7 +54,7 @@ public static class Ed25519
     public static byte[] Encode(Point p)
     {
         var bytes = new byte[32];
-        p.Y.TryWriteBytes(bytes, out _, isUnsigned: true, isBigEndian: false);
+        p.Y.TryWriteBytes(bytes, out _, isUnsigned: true);
         if (!p.X.IsEven)
         {
             bytes[31] |= 0x80;
@@ -68,7 +68,7 @@ public static class Ed25519
         var sign = (encoded[31] & 0x80) != 0;
         var yb = encoded.ToArray();
         yb[31] &= 0x7F;
-        var y = new BigInteger(yb, isUnsigned: true, isBigEndian: false);
+        var y = new BigInteger(yb, isUnsigned: true);
         if (y >= P)
         {
             throw new ArgumentException("Invalid point encoding.");
