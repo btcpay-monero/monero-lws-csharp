@@ -13,7 +13,7 @@ public class Ed25519Tests
     private static byte[] EncodeY(BigInteger y)
     {
         var bytes = new byte[32];
-        Assert.True(y.TryWriteBytes(bytes, out _, isUnsigned: true, isBigEndian: false));
+        Assert.True(y.TryWriteBytes(bytes, out _, isUnsigned: true));
         return bytes;
     }
 
