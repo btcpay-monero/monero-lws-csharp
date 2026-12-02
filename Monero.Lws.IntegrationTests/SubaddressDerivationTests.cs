@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-using Monero.Lws.Crypto;
+using Monero.Lws.Crypto.Derivation;
 
 using Xunit;
 
