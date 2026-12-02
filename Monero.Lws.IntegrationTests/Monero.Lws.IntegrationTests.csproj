@@ -28,7 +28,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Monero.Crypto\Monero.Crypto.csproj" />
       <ProjectReference Include="..\Monero.Lws\Monero.Lws.csproj" />
     </ItemGroup>
 
