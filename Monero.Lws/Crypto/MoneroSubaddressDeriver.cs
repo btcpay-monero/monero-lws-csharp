@@ -2,9 +2,7 @@ using System.Buffers.Binary;
 using System.Numerics;
 using System.Text;
 
-using Org.BouncyCastle.Crypto.Digests;
-
-namespace Monero.Crypto;
+namespace Monero.Lws.Crypto;
 
 public sealed class MoneroSubaddressDeriver
 {
@@ -16,7 +14,7 @@ public sealed class MoneroSubaddressDeriver
             throw new ArgumentException("Expected a standard 95-character address.", nameof(primaryAddress));
         }
 
-        if (!Keccak256(raw.AsSpan(0, 65))[..4].AsSpan().SequenceEqual(raw.AsSpan(65, 4)))
+        if (!Keccak.Hash256(raw.AsSpan(0, 65))[..4].AsSpan().SequenceEqual(raw.AsSpan(65, 4)))
         {
             throw new ArgumentException("Address checksum is invalid.", nameof(primaryAddress));
         }
@@ -49,13 +47,12 @@ public sealed class MoneroSubaddressDeriver
             return primaryAddress;
         }
 
-        // m = Hs("SubAddr\0" || a || major_le32 || minor_le32)
         var data = new byte[48];
-        Encoding.ASCII.GetBytes("SubAddr\0").CopyTo(data, 0);
+        "SubAddr\0"u8.ToArray().CopyTo(data, 0);
         a.CopyTo(data, 8);
         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(40), major);
         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(44), minor);
-        var m = new BigInteger(Keccak256(data), isUnsigned: true, isBigEndian: false) % Ed25519.L;
+        var m = new BigInteger(Keccak.Hash256(data), isUnsigned: true, isBigEndian: false) % Ed25519.L;
 
         // D = B + m*G ; C = a*D
         var spendPub = Ed25519.Decode(raw.AsSpan(1, 32));
@@ -66,19 +63,9 @@ public sealed class MoneroSubaddressDeriver
         result[0] = subPrefix;
         Ed25519.Encode(d).CopyTo(result, 1);
         Ed25519.Encode(c).CopyTo(result, 33);
-        Keccak256(result.AsSpan(0, 65))[..4].CopyTo(result, 65);
+        Keccak.Hash256(result.AsSpan(0, 65))[..4].CopyTo(result, 65);
 
         return MoneroBase58.Encode(result);
-    }
-
-    private static byte[] Keccak256(ReadOnlySpan<byte> input)
-    {
-        var digest = new KeccakDigest(256);
-        var buf = input.ToArray();
-        digest.BlockUpdate(buf, 0, buf.Length);
-        var output = new byte[32];
-        digest.DoFinal(output, 0);
-        return output;
     }
 }
 

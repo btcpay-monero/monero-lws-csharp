@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-using Monero.Crypto;
+using Monero.Lws.Crypto;
 
 using Xunit;
 
@@ -49,7 +49,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task Derived_subaddresses_match_wallet_rpc()
+    public async Task DerivedSubaddressesMatchWalletRpc()
     {
         await RpcWithRetry("create_wallet",
             new { filename = $"t-{Guid.NewGuid():N}", password = "", language = "English" });
@@ -88,7 +88,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task Wrong_view_key_is_rejected()
+    public async Task WrongViewKeyIsRejected()
     {
         await RpcWithRetry("create_wallet",
             new { filename = $"t-{Guid.NewGuid():N}", password = "", language = "English" });
