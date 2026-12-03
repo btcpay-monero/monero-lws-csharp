@@ -93,7 +93,7 @@ services:
       - node_1
 
   lws:
-    image: vtnerd/monero-lws:v1.0.5
+    image: vtnerd/monero-lws:v1.0.6
     container_name: lws
     command: >
       --daemon=tcp://node_2:18082
