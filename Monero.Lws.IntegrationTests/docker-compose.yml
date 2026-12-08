@@ -7,6 +7,7 @@ services:
     environment:
       XMR_LWS_URI: http://lws:8443
       XMR_WALLET_RPC_URI: http://wallet:18083
+      XMR_DAEMON_URI: http://node_1:18089
       TESTS_INCONTAINER: "true"
     depends_on:
       - lws
@@ -45,8 +46,6 @@ services:
       "--no-zmq",
       "--max-connections-per-ip=100",
       "--rpc-max-connections-per-private-ip=100",
-      "--start-mining=4Ak1faX5RFdPbvZ8TSDvGaj8KYhPBMPAAjkS2RVfnDSa17y4MvuGnF2VpeBWHDzRHm4J8aj1MgvJWbxjGDwvWyEZNYX3B84",
-      "--mining-threads=1",
       "--non-interactive"
     ]
     volumes:

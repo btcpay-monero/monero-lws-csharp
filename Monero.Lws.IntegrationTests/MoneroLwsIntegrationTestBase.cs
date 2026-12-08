@@ -1,3 +1,5 @@
+using Monero.Common;
+using Monero.Daemon;
 using Monero.Lws.IntegrationTests.Utils;
 
 namespace Monero.Lws.IntegrationTests;
@@ -12,5 +14,13 @@ public abstract class MoneroLwsIntegrationTestBase
     {
         Lws = TestUtils.GetLwsService();
         Wallets = TestUtils.Config.Wallets;
+    }
+
+    public static MoneroDaemonRpc GetDaemonRpc()
+    {
+        return new MoneroDaemonRpc(new MoneroRpcConnection(
+            new Uri(Environment.GetEnvironmentVariable("XMR_DAEMON_URI") ?? "http://localhost:18089"),
+            "",
+            ""));
     }
 }
