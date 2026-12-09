@@ -1,5 +1,5 @@
-using Monero.Common;
 using Monero.Lws.Crypto.Derivation;
+using Monero.Lws.IntegrationTests.Utils;
 using Monero.Wallet;
 using Monero.Wallet.Common;
 
@@ -7,10 +7,8 @@ using Xunit;
 
 namespace Monero.Lws.IntegrationTests;
 
-public class SubaddressDerivationTests(ITestOutputHelper output)
+public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsIntegrationTestBase
 {
-    private static readonly Uri WalletUri = new(
-        Environment.GetEnvironmentVariable("XMR_WALLET_RPC_URI") ?? "http://127.0.0.1:18083");
 
     private void Check(MoneroSubaddressDeriver deriver, string primary, string viewKey,
         uint major, uint minor, string? expected)
@@ -23,7 +21,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output)
     // wallet-rpc may still be starting when tests begin
     private static async Task<MoneroWalletRpc> CreateWalletAsync()
     {
-        var wallet = new MoneroWalletRpc(new MoneroRpcConnection(WalletUri, "", ""));
+        var wallet = TestUtils.GetCashCowWalletRpc();
         var config = new MoneroWalletConfig();
         config.SetPath($"t-{Guid.NewGuid():N}");
         config.SetPassword("");
