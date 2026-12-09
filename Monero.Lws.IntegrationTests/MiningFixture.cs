@@ -1,5 +1,8 @@
 using Monero.Daemon;
 using Monero.Lws.IntegrationTests;
+using Monero.Lws.IntegrationTests.Utils;
+using Monero.Wallet;
+using Monero.Wallet.Common;
 
 using Xunit;
 
@@ -9,11 +12,23 @@ namespace Monero.Lws.IntegrationTests;
 
 public class MiningFixture : IAsyncLifetime
 {
-    private readonly MoneroDaemonRpc _daemon = MoneroLwsIntegrationTestBase.GetDaemonRpc();
+    private readonly MoneroDaemonRpc _daemon = TestUtils.GetDaemonRpc();
+    private readonly MoneroWalletRpc _cashCowWallet = TestUtils.GetCashCowWalletRpc();
 
     public async ValueTask InitializeAsync()
     {
-        await MineAtLeastToHeight(71);
+        MoneroWalletConfig config = new();
+        config.SetSeed(
+            "pact tender degrees zodiac examine sulking ritual nifty tether click possible venomous camp ulcers duplex tunnel joining wanted melting mayor ivory mammal yields zones tether");
+        await _cashCowWallet.CreateWallet(config);
+        await MineAtLeastToHeight(81);
+
+        List<MoneroAccount> moneroAccounts = await _cashCowWallet.GetAccounts(true, false, null);
+        foreach (MoneroAccount account in moneroAccounts)
+        {
+            TestContext.Current.SendDiagnosticMessage(
+                $"Wallet's account with index {account.AccountIndex}: total balance {account.Balance}, unlocked balance {account.UnlockedBalance}");
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -33,9 +48,9 @@ public class MiningFixture : IAsyncLifetime
         if (status.IsActive != true)
         {
             await _daemon.StartMining(
-                "4Ak1faX5RFdPbvZ8TSDvGaj8KYhPBMPAAjkS2RVfnDSa17y4MvuGnF2VpeBWHDzRHm4J8aj1MgvJWbxjGDwvWyEZNYX3B84", 1,
+                "488TxuiBmeeTsyCEMKUJUE3PTC1Z9XKhpC9J8szTRGXfN1V5M7p4YH3bcDBB4zairAG5iQqArzBbj3sXPXTZ2n1eKNgNE1U", 1,
                 false, false);
-            Console.WriteLine("Mining started.");
+            TestContext.Current.SendDiagnosticMessage("Mining started.");
         }
 
         var lastLoggedHeight = currentHeight;
@@ -46,15 +61,16 @@ public class MiningFixture : IAsyncLifetime
             {
                 break;
             }
+
             if (height != lastLoggedHeight)
             {
                 lastLoggedHeight = height;
-                Console.WriteLine($"Current height: {height}/{targetHeight}");
+                TestContext.Current.SendDiagnosticMessage($"Current height: {height}/{targetHeight}");
             }
 
             await Task.Delay(1000);
         }
 
-        Console.WriteLine($"Mining to height {targetHeight} completed.");
+        TestContext.Current.SendDiagnosticMessage($"Mining to height {targetHeight} completed.");
     }
 }
