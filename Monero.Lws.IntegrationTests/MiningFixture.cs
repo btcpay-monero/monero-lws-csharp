@@ -10,8 +10,8 @@ namespace Monero.Lws.IntegrationTests;
 [SetUpFixture]
 public class MiningFixture
 {
-    private readonly MoneroDaemonRpc _daemon = TestUtils.GetDaemonRpc();
-    private readonly MoneroWalletRpc _cashCowWallet = TestUtils.GetCashCowWalletRpc();
+    private static readonly MoneroDaemonRpc Daemon = TestUtils.GetDaemonRpc();
+    private static readonly MoneroWalletRpc CashCowWallet = TestUtils.GetCashCowWalletRpc();
 
     [OneTimeSetUp]
     public async Task SetUp()
@@ -19,10 +19,10 @@ public class MiningFixture
         MoneroWalletConfig config = new();
         config.SetSeed(
             "pact tender degrees zodiac examine sulking ritual nifty tether click possible venomous camp ulcers duplex tunnel joining wanted melting mayor ivory mammal yields zones tether");
-        await _cashCowWallet.CreateWallet(config);
+        await CashCowWallet.CreateWallet(config);
         await MineAtLeastToHeight(81);
 
-        List<MoneroAccount> moneroAccounts = await _cashCowWallet.GetAccounts(true, false, null);
+        List<MoneroAccount> moneroAccounts = await CashCowWallet.GetAccounts(true, false, null);
         foreach (MoneroAccount account in moneroAccounts)
         {
             await TestContext.Progress.WriteLineAsync(
@@ -33,21 +33,27 @@ public class MiningFixture
     [OneTimeTearDown]
     public async Task TearDown()
     {
-        await _daemon.StopMining();
+        await Daemon.StopMining();
     }
 
-    private async Task MineAtLeastToHeight(ulong targetHeight)
+    public static async Task MineToHeightOffset(ulong additionalBlocks)
     {
-        var currentHeight = await _daemon.GetHeight();
+        var currentHeight = await Daemon.GetHeight();
+        await MineAtLeastToHeight(currentHeight + additionalBlocks);
+    }
+
+    private static async Task MineAtLeastToHeight(ulong targetHeight)
+    {
+        var currentHeight = await Daemon.GetHeight();
         if (currentHeight >= targetHeight)
         {
             return;
         }
 
-        var status = await _daemon.GetMiningStatus();
+        var status = await Daemon.GetMiningStatus();
         if (status.IsActive != true)
         {
-            await _daemon.StartMining(
+            await Daemon.StartMining(
                 "488TxuiBmeeTsyCEMKUJUE3PTC1Z9XKhpC9J8szTRGXfN1V5M7p4YH3bcDBB4zairAG5iQqArzBbj3sXPXTZ2n1eKNgNE1U", 1,
                 false, false);
             await TestContext.Progress.WriteLineAsync("Mining started.");
@@ -56,7 +62,7 @@ public class MiningFixture
         var lastLoggedHeight = currentHeight;
         while (true)
         {
-            var height = await _daemon.GetHeight();
+            var height = await Daemon.GetHeight();
             if (height >= targetHeight)
             {
                 break;
