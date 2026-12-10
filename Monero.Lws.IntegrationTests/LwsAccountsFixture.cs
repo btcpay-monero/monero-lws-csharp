@@ -1,12 +1,14 @@
 using Monero.Lws.IntegrationTests.Utils;
 
-using Xunit;
+using NUnit.Framework;
 
 namespace Monero.Lws.IntegrationTests;
 
-public class LwsAccountsFixture : IAsyncLifetime
+[SetUpFixture]
+public class LwsAccountsFixture
 {
-    public async ValueTask InitializeAsync()
+    [OneTimeSetUp]
+    public async Task SetUp()
     {
         var lws = TestUtils.GetLwsService();
 
@@ -21,5 +23,6 @@ public class LwsAccountsFixture : IAsyncLifetime
         }
     }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    [OneTimeTearDown]
+    public Task TearDown() => Task.CompletedTask;
 }
