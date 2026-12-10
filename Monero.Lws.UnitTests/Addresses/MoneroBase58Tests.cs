@@ -1,6 +1,6 @@
 using Monero.Lws.Crypto.Addresses;
 
-using Xunit;
+using NUnit.Framework;
 
 namespace Monero.Lws.UnitTests.Addresses;
 
@@ -10,105 +10,99 @@ public class MoneroBase58Tests
     private const string PrimaryAddress =
         "9twvNkneFsXe3rrrhvjEvsXjUv4fC6oj45WGYy7ihVagJz4tGunErYXimL5JjKWGjqT1vp6jqYc7RS9S5xXCCsrPRcnHQn8";
 
-    [Theory]
-    [InlineData("00", "11")]
-    [InlineData("01", "12")]
-    [InlineData("3A", "21")]
-    [InlineData("FF", "5Q")]
+    [TestCase("00", "11")]
+    [TestCase("01", "12")]
+    [TestCase("3A", "21")]
+    [TestCase("FF", "5Q")]
     public void EncodesSingleByteVectors(string hex, string expected) =>
-        Assert.Equal(expected, MoneroBase58.Encode(Convert.FromHexString(hex)));
+        Assert.That(MoneroBase58.Encode(Convert.FromHexString(hex)), Is.EqualTo(expected));
 
-    [Theory]
-    [InlineData("11", "00")]
-    [InlineData("12", "01")]
-    [InlineData("21", "3A")]
-    [InlineData("5Q", "FF")]
+    [TestCase("11", "00")]
+    [TestCase("12", "01")]
+    [TestCase("21", "3A")]
+    [TestCase("5Q", "FF")]
     public void DecodesSingleByteVectors(string encoded, string expectedHex) =>
-        Assert.Equal(Convert.FromHexString(expectedHex), MoneroBase58.Decode(encoded));
+        Assert.That(MoneroBase58.Decode(encoded), Is.EqualTo(Convert.FromHexString(expectedHex)));
 
-    [Fact]
+    [Test]
     public void FullZeroBlockIsElevenOnes() =>
-        Assert.Equal("11111111111", MoneroBase58.Encode(new byte[8]));
+        Assert.That(MoneroBase58.Encode(new byte[8]), Is.EqualTo("11111111111"));
 
-    [Fact]
+    [Test]
     public void EmptyRoundTrips()
     {
-        Assert.Equal("", MoneroBase58.Encode([]));
-        Assert.Empty(MoneroBase58.Decode(""));
+        Assert.That(MoneroBase58.Encode([]), Is.EqualTo(""));
+        Assert.That(MoneroBase58.Decode(""), Is.Empty);
     }
 
-    [Theory]
-    [InlineData(1, 2)]
-    [InlineData(2, 3)]
-    [InlineData(3, 5)]
-    [InlineData(4, 6)]
-    [InlineData(5, 7)]
-    [InlineData(6, 9)]
-    [InlineData(7, 10)]
-    [InlineData(8, 11)]
-    [InlineData(9, 13)]
-    [InlineData(69, 95)]
+    [TestCase(1, 2)]
+    [TestCase(2, 3)]
+    [TestCase(3, 5)]
+    [TestCase(4, 6)]
+    [TestCase(5, 7)]
+    [TestCase(6, 9)]
+    [TestCase(7, 10)]
+    [TestCase(8, 11)]
+    [TestCase(9, 13)]
+    [TestCase(69, 95)]
     public void EncodedLengthIsFixedPerByteCount(int bytes, int chars)
     {
         var data = Enumerable.Repeat((byte)0xFF, bytes).ToArray();
-        Assert.Equal(chars, MoneroBase58.Encode(data).Length);
+        Assert.That(MoneroBase58.Encode(data), Has.Length.EqualTo(chars));
     }
 
-    [Fact]
+    [Test]
     public void LeadingZeroBytesArePreserved()
     {
         var data = new byte[] { 0, 0, 0, 1, 2, 3, 4, 5, 0, 0, 7 };
-        Assert.Equal(data, MoneroBase58.Decode(MoneroBase58.Encode(data)));
+        Assert.That(MoneroBase58.Decode(MoneroBase58.Encode(data)), Is.EqualTo(data));
     }
 
-    [Fact]
+    [Test]
     public void RealAddressDecodesTo69BytesAndReEncodesIdentically()
     {
         var raw = MoneroBase58.Decode(PrimaryAddress);
 
-        Assert.Equal(69, raw.Length);
-        Assert.Equal(53, raw[0]); // testnet standard prefix
-        Assert.Equal(PrimaryAddress, MoneroBase58.Encode(raw));
+        Assert.That(raw, Has.Length.EqualTo(69));
+        Assert.That(raw[0], Is.EqualTo(53)); // testnet standard prefix
+        Assert.That(MoneroBase58.Encode(raw), Is.EqualTo(PrimaryAddress));
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(7)]
-    [InlineData(8)]
-    [InlineData(9)]
-    [InlineData(16)]
-    [InlineData(17)]
-    [InlineData(69)]
-    [InlineData(100)]
-    [InlineData(257)]
+    [TestCase(1)]
+    [TestCase(7)]
+    [TestCase(8)]
+    [TestCase(9)]
+    [TestCase(16)]
+    [TestCase(17)]
+    [TestCase(69)]
+    [TestCase(100)]
+    [TestCase(257)]
     public void RandomDataRoundTrips(int length)
     {
         var data = new byte[length];
         new Random(length).NextBytes(data);
 
-        Assert.Equal(data, MoneroBase58.Decode(MoneroBase58.Encode(data)));
+        Assert.That(MoneroBase58.Decode(MoneroBase58.Encode(data)), Is.EqualTo(data));
     }
 
     // Valid encoded lengths mod 11 are 0,2,3,5,6,7,9,10; so 1, 4 and 8 are impossible.
-    [Theory]
-    [InlineData("1")]
-    [InlineData("1111")]
-    [InlineData("11111111")]
-    [InlineData("111111111111")] // 12 = 11 + 1
+    [TestCase("1")]
+    [TestCase("1111")]
+    [TestCase("11111111")]
+    [TestCase("111111111111")] // 12 = 11 + 1
     public void InvalidLengthIsRejected(string input) =>
         Assert.Throws<ArgumentException>(() => MoneroBase58.Decode(input));
 
     // '0', 'O', 'I', 'l' are not in the Monero base58 alphabet.
-    [Theory]
-    [InlineData("0a")]
-    [InlineData("Oa")]
-    [InlineData("Ia")]
-    [InlineData("la")]
-    [InlineData("1 ")]
+    [TestCase("0a")]
+    [TestCase("Oa")]
+    [TestCase("Ia")]
+    [TestCase("la")]
+    [TestCase("1 ")]
     public void InvalidCharacterIsRejected(string input) =>
         Assert.Throws<ArgumentException>(() => MoneroBase58.Decode(input));
 
-    [Fact]
+    [Test]
     public void BlockOverflowIsRejected()
     {
         // "zz" = 57*58 + 57 = 3363, which does not fit in 1 byte.

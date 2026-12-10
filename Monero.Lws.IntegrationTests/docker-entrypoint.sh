@@ -1,18 +1,12 @@
 #!/bin/sh
 set -e
 
-dotnet "bin/${CONFIGURATION_NAME}/net10.0/Monero.Lws.IntegrationTests.dll" \
-  --output Detailed \
-  --coverage \
-  --coverage-output-format cobertura \
-  --coverage-output coverage.cobertura.xml
-
-mkdir -p /TestResults/coverage/integration
-
-mv "bin/${CONFIGURATION_NAME}/net10.0/TestResults"/coverage.cobertura.xml \
-   /TestResults/coverage/integration/coverage.cobertura.xml
+dotnet test -c "${CONFIGURATION_NAME}" --no-build -v n \
+  /p:CollectCoverage=true \
+  /p:CoverletOutput=/coverage/integration/ \
+  /p:CoverletOutputFormat=cobertura
 
 reportgenerator \
-  -reports:"/TestResults/coverage/integration/coverage.cobertura.xml" \
-  -targetdir:"/TestResults/coverage" \
+  -reports:"/coverage/integration/coverage.cobertura.xml" \
+  -targetdir:"/coverage" \
   -reporttypes:"HtmlSummary;Cobertura"

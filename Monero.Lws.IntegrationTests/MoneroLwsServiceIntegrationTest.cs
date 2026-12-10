@@ -1,42 +1,41 @@
 using Monero.Lws.Common;
 
-using Xunit;
+using NUnit.Framework;
 
 namespace Monero.Lws.IntegrationTests;
 
-public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, IClassFixture<LwsAccountsFixture>
+public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
 {
-
-    [Fact]
+    [Test]
     public async Task TestGetVersion()
     {
         var response = await Lws.GetVersion();
-        Assert.False(string.IsNullOrEmpty(response.ServerType));
-        Assert.False(string.IsNullOrEmpty(response.ServerVersion));
-        Assert.False(string.IsNullOrEmpty(response.LastGitCommitHash));
-        Assert.False(string.IsNullOrEmpty(response.LastGitCommitDate));
-        Assert.False(string.IsNullOrEmpty(response.GitBranchName));
-        Assert.False(string.IsNullOrEmpty(response.NetworkType));
-        Assert.False(string.IsNullOrEmpty(response.MoneroVersionFull));
-        Assert.True(response.BlockchainHeight > 0);
-        Assert.True(response.Api > 0);
-        Assert.True(response.MaxSubaddresses > 0);
-        Assert.False(response.Testnet);
+        Assert.That(response.ServerType, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.ServerVersion, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.LastGitCommitHash, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.LastGitCommitDate, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.GitBranchName, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.NetworkType, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.MoneroVersionFull, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.BlockchainHeight, Is.GreaterThan(0));
+        Assert.That(response.Api, Is.GreaterThan(0));
+        Assert.That(response.MaxSubaddresses, Is.GreaterThan(0));
+        Assert.That(response.Testnet, Is.False);
     }
 
-    [Fact]
+    [Test]
     public async Task GetDaemonStatus()
     {
         var response = await Lws.GetDaemonStatus();
-        Assert.True(response.OutgoingConnectionsCount >= 0);
-        Assert.True(response.IncomingConnectionsCount >= 0);
-        Assert.True(response.Height >= 0);
-        Assert.True(response.TargetHeight >= 0);
-        Assert.False(string.IsNullOrEmpty(response.Network));
-        Assert.False(string.IsNullOrEmpty(response.State));
+        Assert.That(response.OutgoingConnectionsCount, Is.GreaterThanOrEqualTo(0));
+        Assert.That(response.IncomingConnectionsCount, Is.GreaterThanOrEqualTo(0));
+        Assert.That(response.Height, Is.GreaterThanOrEqualTo(0));
+        Assert.That(response.TargetHeight, Is.GreaterThanOrEqualTo(0));
+        Assert.That(response.Network, Is.Not.Null.And.Not.Empty);
+        Assert.That(response.State, Is.Not.Null.And.Not.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task TestAcceptRequests()
     {
         var requests = await Lws.ListRequests();
@@ -49,7 +48,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
 
         var created = await Lws.AcceptRequests("create", addressesToCreate);
 
-        Assert.Equal(addressesToCreate.Count, created.UpdatedAddresses.Count);
+        Assert.That(created.UpdatedAddresses, Has.Count.EqualTo(addressesToCreate.Count));
 
         List<string> addressesToImport = [];
 
@@ -60,51 +59,48 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
 
         var imported = await Lws.AcceptRequests("import", addressesToImport);
 
-        Assert.Equal(addressesToImport.Count, imported.UpdatedAddresses.Count);
+        Assert.That(imported.UpdatedAddresses, Has.Count.EqualTo(addressesToImport.Count));
     }
 
-    [Fact]
+    [Test]
     public async Task TestGetAddressInfo()
     {
         foreach (var wallet in Wallets)
         {
             var response = await Lws.GetAddressInfo(wallet.PrimaryAddress, wallet.PrivateViewKey);
-            Assert.True(response.StartHeight >= 0);
-            Assert.True(response.BlockchainHeight > 0);
-            Assert.True(response.ScannedBlockHeight > 0);
-            Assert.True(response.ScannedHeight > 0);
-            Assert.True(response.TransactionHeight > 0);
-            Assert.False(string.IsNullOrEmpty(response.LockedFunds));
-            Assert.False(string.IsNullOrEmpty(response.TotalReceived));
-            Assert.False(string.IsNullOrEmpty(response.TotalSent));
+            Assert.That(response.StartHeight, Is.GreaterThanOrEqualTo(0));
+            Assert.That(response.BlockchainHeight, Is.GreaterThan(0));
+            Assert.That(response.ScannedBlockHeight, Is.GreaterThan(0));
+            Assert.That(response.ScannedHeight, Is.GreaterThan(0));
+            Assert.That(response.TransactionHeight, Is.GreaterThan(0));
+            Assert.That(response.LockedFunds, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.TotalReceived, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.TotalSent, Is.Not.Null.And.Not.Empty);
 
             if (response.TotalSent != "0")
             {
-                Assert.NotNull(response.SpentOutputs);
-                Assert.NotEmpty(response.SpentOutputs);
+                Assert.That(response.SpentOutputs, Is.Not.Null.And.Not.Empty);
                 TestSpends(response.SpentOutputs);
             }
 
-            Assert.Null(response.Rates);
+            Assert.That(response.Rates, Is.Null);
         }
     }
 
-    [Fact]
+    [Test]
     public async Task TestGetAddressTxs()
     {
         foreach (var wallet in Wallets)
         {
             var response = await Lws.GetAddressTxs(wallet.PrimaryAddress, wallet.PrivateViewKey);
-            Assert.NotNull(response.TotalReceived);
-            Assert.NotEmpty(response.TotalReceived);
-            Assert.True(response.ScannedHeight > 0);
-            Assert.True(response.ScannedBlockHeight > 0);
-            Assert.True(response.StartHeight >= 0);
-            Assert.True(response.BlockchainHeight > 0);
+            Assert.That(response.TotalReceived, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.ScannedHeight, Is.GreaterThan(0));
+            Assert.That(response.ScannedBlockHeight, Is.GreaterThan(0));
+            Assert.That(response.StartHeight, Is.GreaterThanOrEqualTo(0));
+            Assert.That(response.BlockchainHeight, Is.GreaterThan(0));
             if (!response.TotalReceived.Equals("0"))
             {
-                Assert.NotNull(response.Transactions);
-                Assert.NotEmpty(response.Transactions);
+                Assert.That(response.Transactions, Is.Not.Null.And.Not.Empty);
                 foreach (var tx in response.Transactions)
                 {
                     TestTransaction(tx);
@@ -113,27 +109,28 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    [Fact(Skip = "No random outs to select from fakechain")]
+    [Test]
+    [Ignore("No random outs to select from fakechain")]
     public async Task TestGetRandomOuts()
     {
         var response = await Lws.GetRandomOuts(15, ["100000", "100000"]);
         TestOutputs(response.AmountOuts);
     }
 
-    [Fact]
+    [Test]
     public async Task TestGetUnspentOuts()
     {
         foreach (var wallet in Wallets)
         {
             var response = await Lws.GetUnspentOuts(wallet.PrimaryAddress, wallet.PrivateViewKey, "0", 0, true);
-            Assert.True(response.PerByteFee > 0);
-            Assert.True(response.FeeMask > 0);
-            Assert.False(string.IsNullOrEmpty(response.Amount));
-            Assert.Equal(4, response.Fees.Count);
+            Assert.That(response.PerByteFee, Is.GreaterThan(0));
+            Assert.That(response.FeeMask, Is.GreaterThan(0));
+            Assert.That(response.Amount, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.Fees, Has.Count.EqualTo(4));
             long lastFee = 0;
             foreach (var fee in response.Fees)
             {
-                Assert.True(fee > lastFee);
+                Assert.That(fee, Is.GreaterThan(lastFee));
                 lastFee = fee;
             }
 
@@ -141,7 +138,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    [Fact]
+    [Test]
     public async Task TestImportWallet()
     {
         foreach (var wallet in Wallets)
@@ -149,35 +146,35 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
             var response = await Lws.ImportWallet(wallet.PrimaryAddress, wallet.PrivateViewKey, 0);
             if (string.IsNullOrEmpty(response.ImportFee) || response.ImportFee.Equals("0"))
             {
-                Assert.True(string.IsNullOrEmpty(response.PaymentAddress));
-                Assert.True(string.IsNullOrEmpty(response.PaymentId));
+                Assert.That(response.PaymentAddress, Is.Null.Or.Empty);
+                Assert.That(response.PaymentId, Is.Null.Or.Empty);
             }
             else
             {
-                Assert.False(string.IsNullOrEmpty(response.PaymentAddress));
-                Assert.False(string.IsNullOrEmpty(response.PaymentId));
+                Assert.That(response.PaymentAddress, Is.Not.Null.And.Not.Empty);
+                Assert.That(response.PaymentId, Is.Not.Null.And.Not.Empty);
             }
 
-            Assert.NotNull(response.Status);
+            Assert.That(response.Status, Is.Not.Null);
 
             if (response.NewRequest)
             {
-                Assert.False(response.RequestFulfilled);
-                Assert.Equal("Accepted, waiting for approval", response.Status);
+                Assert.That(response.RequestFulfilled, Is.False);
+                Assert.That(response.Status, Is.EqualTo("Accepted, waiting for approval"));
             }
 
             if (response.RequestFulfilled)
             {
-                Assert.NotNull(response.Status);
+                Assert.That(response.Status, Is.Not.Null);
             }
             else if (!response.NewRequest)
             {
-                Assert.Equal("Waiting for Approval", response.Status);
+                Assert.That(response.Status, Is.EqualTo("Waiting for Approval"));
             }
         }
     }
 
-    [Fact]
+    [Test]
     public async Task TestUpsertSubaddrs()
     {
         List<MoneroLwsSubaddrsEntry> subaddrs = [];
@@ -194,7 +191,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    [Fact]
+    [Test]
     public async Task TestProvisionAndGetSubaddrs()
     {
         foreach (var wallet in Wallets)
@@ -205,9 +202,8 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
 
             // read back
             var response = await Lws.GetSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey);
-            Assert.Empty(response.NewSubaddrs);
-            Assert.NotNull(response.AllSubaddrs);
-            Assert.NotEmpty(response.AllSubaddrs);
+            Assert.That(response.NewSubaddrs, Is.Empty);
+            Assert.That(response.AllSubaddrs, Is.Not.Null.And.Not.Empty);
             foreach (var entry in response.AllSubaddrs)
             {
                 TestSubaddrsEntry(entry);
@@ -215,7 +211,8 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    [Fact(Skip = "Test execution order fail")]
+    [Test]
+    [Ignore("Test execution order fail")]
     public async Task TestRescan()
     {
         List<string> addresses = [];
@@ -225,12 +222,12 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
 
         var response = await Lws.Rescan(0, addresses);
-        Assert.NotEmpty(response.UpdatedAddresses);
-        Assert.Equal(response.UpdatedAddresses.Count, addresses.Count);
+        Assert.That(response.UpdatedAddresses, Is.Not.Empty);
+        Assert.That(addresses, Has.Count.EqualTo(response.UpdatedAddresses.Count));
         TestAddressesEqual(addresses, response.UpdatedAddresses);
     }
 
-    [Fact]
+    [Test]
     public async Task TestValidate()
     {
         foreach (var wallet in Wallets)
@@ -243,12 +240,12 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
                 Assert.Fail($"{response.Error.Field}: {response.Error.Details}");
             }
 
-            Assert.False(string.IsNullOrEmpty(response.Address));
-            Assert.Equal(wallet.PrimaryAddress, response.Address);
+            Assert.That(response.Address, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.Address, Is.EqualTo(wallet.PrimaryAddress));
         }
     }
 
-    [Fact]
+    [Test]
     public async Task TestListAccounts()
     {
         var response = await Lws.ListAccounts();
@@ -257,7 +254,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         TestAccounts(response.Hidden);
     }
 
-    [Fact]
+    [Test]
     public async Task TestListRequests()
     {
         var response = await Lws.ListRequests();
@@ -265,7 +262,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         TestAccounts(response.Import, true);
     }
 
-    [Fact]
+    [Test]
     public async Task TestAddAccount()
     {
         var address = "43a1cERdj8rT1513tmMUY5MBcWbt1hgSo2fgLhoRrkYTPXejjRjU9y2WCjYfdZMLfZ6LKVc7YRGJMdtxD3x9Dtjc6fFjH9q";
@@ -280,12 +277,12 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
 
         var response = await Lws.AddAccount(address, viewKey);
-        Assert.NotEmpty(response.UpdatedAddresses);
-        Assert.Single(response.UpdatedAddresses);
-        Assert.Equal(address, response.UpdatedAddresses.First());
+        Assert.That(response.UpdatedAddresses, Has.Count.EqualTo(1));
+        Assert.That(response.UpdatedAddresses.First(), Is.EqualTo(address));
     }
 
-    [Fact(Skip = "Test execution order fail")]
+    [Test]
+    [Ignore("Test execution order fail")]
     public async Task TestModifyAccountStatus()
     {
         List<string> addresses = [];
@@ -298,7 +295,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         var response = await Lws.ModifyAccountStatus("inactive", addresses);
         TestAddressesEqual(addresses, response.UpdatedAddresses);
         // wait for lws to catch up
-        await Task.Delay(5000, TestContext.Current.CancellationToken);
+        await Task.Delay(5000);
         // reactivate account
         response = await Lws.ModifyAccountStatus("active", addresses);
         TestAddressesEqual(addresses, response.UpdatedAddresses);
@@ -306,30 +303,30 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
 
     #region Test Utils
 
-    private static void TestTransaction(MoneroLwsTransaction? tx)
+    private static void TestTransaction(MoneroLwsTransaction tx)
     {
-        Assert.NotNull(tx);
-        Assert.True(tx.Id >= 0);
-        Assert.False(string.IsNullOrEmpty(tx.Hash));
-        Assert.False(string.IsNullOrEmpty(tx.TotalReceived));
-        Assert.False(string.IsNullOrEmpty(tx.TotalSent));
-        Assert.True(tx.Mixin >= 0);
+        Assert.That(tx, Is.Not.Null);
+        Assert.That(tx.Id, Is.GreaterThanOrEqualTo(0));
+        Assert.That(tx.Hash, Is.Not.Null.And.Not.Empty);
+        Assert.That(tx.TotalReceived, Is.Not.Null.And.Not.Empty);
+        Assert.That(tx.TotalSent, Is.Not.Null.And.Not.Empty);
+        Assert.That(tx.Mixin, Is.GreaterThanOrEqualTo(0));
         if (tx.PaymentId != null)
         {
-            Assert.NotEmpty(tx.PaymentId);
+            Assert.That(tx.PaymentId, Is.Not.Empty);
         }
 
         if (tx.Mempool)
         {
-            Assert.Null(tx.Height);
-            Assert.Null(tx.Timestamp);
-            Assert.Equal(0, tx.UnlockTime);
+            Assert.That(tx.Height, Is.Null);
+            Assert.That(tx.Timestamp, Is.Null);
+            Assert.That(tx.UnlockTime, Is.EqualTo(0));
         }
         else
         {
-            Assert.NotNull(tx.Height);
-            Assert.NotNull(tx.Timestamp);
-            Assert.True(tx.UnlockTime >= 0);
+            Assert.That(tx.Height, Is.Not.Null);
+            Assert.That(tx.Timestamp, Is.Not.Null);
+            Assert.That(tx.UnlockTime, Is.GreaterThanOrEqualTo(0));
         }
 
         if (tx.TotalSent != "0")
@@ -338,106 +335,95 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    private static void TestOutputs(List<MoneroLwsRandomOutput>? outputs)
+    private static void TestOutputs(List<MoneroLwsRandomOutput> outputs)
     {
-        Assert.NotNull(outputs);
+        Assert.That(outputs, Is.Not.Null);
         foreach (var output in outputs)
         {
             TestOutput(output);
         }
     }
 
-    private static void TestOutput(MoneroLwsRandomOutput? output)
+    private static void TestOutput(MoneroLwsRandomOutput output)
     {
-        Assert.NotNull(output);
-        Assert.False(string.IsNullOrEmpty(output.GlobalIndex));
-        Assert.False(string.IsNullOrEmpty(output.PublicKey));
-        Assert.False(string.IsNullOrEmpty(output.Rct));
+        Assert.That(output, Is.Not.Null);
+        Assert.That(output.GlobalIndex, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.PublicKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.Rct, Is.Not.Null.And.Not.Empty);
     }
 
-    private static void TestOutputs(List<MoneroLwsOutput>? outputs)
+    private static void TestOutputs(List<MoneroLwsOutput> outputs)
     {
-        Assert.NotNull(outputs);
+        Assert.That(outputs, Is.Not.Null);
         foreach (var output in outputs)
         {
             TestOutput(output);
         }
     }
 
-    private static void TestOutput(MoneroLwsOutput? output)
+    private static void TestOutput(MoneroLwsOutput output)
     {
-        Assert.NotNull(output);
-        Assert.True(output.TxId >= 0);
-        Assert.True(output.Index >= 0);
-        Assert.True(output.GlobalIndex >= 0);
-        Assert.True(output.Height >= 0);
-        Assert.False(string.IsNullOrEmpty(output.PublicKey));
-        Assert.False(string.IsNullOrEmpty(output.Amount));
-        Assert.False(string.IsNullOrEmpty(output.Rct));
-        Assert.False(string.IsNullOrEmpty(output.TxHash));
-        Assert.False(string.IsNullOrEmpty(output.TxPrefixHash));
-        Assert.False(string.IsNullOrEmpty(output.TxPubKey));
-        Assert.False(string.IsNullOrEmpty(output.Timestamp));
+        Assert.That(output, Is.Not.Null);
+        Assert.That(output.TxId, Is.GreaterThanOrEqualTo(0));
+        Assert.That(output.Index, Is.GreaterThanOrEqualTo(0));
+        Assert.That(output.GlobalIndex, Is.GreaterThanOrEqualTo(0));
+        Assert.That(output.Height, Is.GreaterThanOrEqualTo(0));
+        Assert.That(output.PublicKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.Amount, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.Rct, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.TxHash, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.TxPrefixHash, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.TxPubKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(output.Timestamp, Is.Not.Null.And.Not.Empty);
 
-        if (output.SpendKeyImages.Count > 0)
+        foreach (var keyImage in output.SpendKeyImages)
         {
-            foreach (var keyImage in output.SpendKeyImages)
-            {
-                Assert.NotEmpty(keyImage);
-            }
+            Assert.That(keyImage, Is.Not.Empty);
         }
 
         TestAddressMeta(output.Recipient);
     }
 
-    private static void TestSpends(List<MoneroLwsSpend>? spends)
+    private static void TestSpends(List<MoneroLwsSpend> spends)
     {
-        Assert.NotNull(spends);
+        Assert.That(spends, Is.Not.Null);
         foreach (var spend in spends)
         {
             TestSpend(spend);
         }
     }
 
-    private static void TestSpend(MoneroLwsSpend? spend)
+    private static void TestSpend(MoneroLwsSpend spend)
     {
-        Assert.NotNull(spend);
-        Assert.False(string.IsNullOrEmpty(spend.Amount));
-        Assert.False(string.IsNullOrEmpty(spend.KeyImage));
-        Assert.False(string.IsNullOrEmpty(spend.TxPubKey));
-        Assert.True(spend.OutIndex >= 0);
-        Assert.True(spend.Mixin >= 0);
+        Assert.That(spend, Is.Not.Null);
+        Assert.That(spend.Amount, Is.Not.Null.And.Not.Empty);
+        Assert.That(spend.KeyImage, Is.Not.Null.And.Not.Empty);
+        Assert.That(spend.TxPubKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(spend.OutIndex, Is.GreaterThanOrEqualTo(0));
+        Assert.That(spend.Mixin, Is.GreaterThanOrEqualTo(0));
         TestAddressMeta(spend.Sender);
     }
 
-    private static void TestSubaddrs(MoneroLwsSubaddrs? subaddrs, bool expectNew, bool expectAll)
+    private static void TestSubaddrs(MoneroLwsSubaddrs subaddrs, bool expectNew, bool expectAll)
     {
-        if (subaddrs == null)
-        {
-            throw new Exception("Subaddrs is null");
-        }
+        Assert.That(subaddrs, Is.Not.Null, "Subaddrs is null");
 
         if (expectNew)
         {
-            Assert.NotNull(subaddrs.NewSubaddrs);
-            Assert.NotEmpty(subaddrs.NewSubaddrs);
+            Assert.That(subaddrs.NewSubaddrs, Is.Not.Null.And.Not.Empty);
             TestSubaddrsEntries(subaddrs.NewSubaddrs);
         }
 
         if (expectAll)
         {
-            Assert.NotNull(subaddrs.AllSubaddrs);
-            Assert.NotEmpty(subaddrs.AllSubaddrs);
+            Assert.That(subaddrs.AllSubaddrs, Is.Not.Null.And.Not.Empty);
             TestSubaddrsEntries(subaddrs.AllSubaddrs);
         }
     }
 
-    private static void TestSubaddrsEntries(List<MoneroLwsSubaddrsEntry>? entries)
+    private static void TestSubaddrsEntries(List<MoneroLwsSubaddrsEntry> entries)
     {
-        if (entries == null)
-        {
-            throw new Exception("Subaddrs entries are null");
-        }
+        Assert.That(entries, Is.Not.Null, "Subaddrs entries are null");
 
         foreach (var entry in entries)
         {
@@ -445,81 +431,74 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase, ICl
         }
     }
 
-    private static void TestSubaddrsEntry(MoneroLwsSubaddrsEntry? entry)
+    private static void TestSubaddrsEntry(MoneroLwsSubaddrsEntry entry)
     {
-        Assert.NotNull(entry);
-        Assert.True(entry.AccountIndex >= 0);
+        Assert.That(entry, Is.Not.Null);
+        Assert.That(entry.AccountIndex, Is.GreaterThanOrEqualTo(0));
         TestIndexRanges(entry.Ranges);
     }
 
-    private static void TestIndexRanges(List<List<long>>? ranges)
+    private static void TestIndexRanges(List<List<long>> ranges)
     {
-        Assert.NotNull(ranges);
-        Assert.NotEmpty(ranges);
+        Assert.That(ranges, Is.Not.Null.And.Not.Empty);
         foreach (var indexRange in ranges)
         {
             TestIndexRange(indexRange);
         }
     }
 
-    private static void TestIndexRange(List<long>? indexRange)
+    private static void TestIndexRange(List<long> indexRange)
     {
-        Assert.NotNull(indexRange);
-        Assert.Equal(2, indexRange.Count);
+        Assert.That(indexRange, Is.Not.Null);
+        Assert.That(indexRange, Has.Count.EqualTo(2));
         var lowerBound = indexRange[0];
         var upperBound = indexRange[1];
 
-        Assert.True(lowerBound >= 0);
-        Assert.True(upperBound >= 0);
-        Assert.True(lowerBound <= upperBound);
+        Assert.That(lowerBound, Is.GreaterThanOrEqualTo(0));
+        Assert.That(upperBound, Is.GreaterThanOrEqualTo(0));
+        Assert.That(lowerBound, Is.LessThanOrEqualTo(upperBound));
     }
 
-    private static void TestAddressMeta(MoneroLwsAddressMeta? addressMeta)
+    private static void TestAddressMeta(MoneroLwsAddressMeta addressMeta)
     {
-        Assert.NotNull(addressMeta);
-        Assert.True(addressMeta.MajIndex >= 0);
-        Assert.True(addressMeta.MinIndex >= 0);
+        Assert.That(addressMeta, Is.Not.Null);
+        Assert.That(addressMeta.MajIndex, Is.GreaterThanOrEqualTo(0));
+        Assert.That(addressMeta.MinIndex, Is.GreaterThanOrEqualTo(0));
     }
 
-    private static void TestAccount(MoneroLwsAccount? account, bool request)
+    private static void TestAccount(MoneroLwsAccount account, bool request)
     {
-        Assert.NotNull(account);
-        Assert.False(string.IsNullOrEmpty(account.Address));
+        Assert.That(account, Is.Not.Null);
+        Assert.That(account.Address, Is.Not.Null.And.Not.Empty);
         if (request)
         {
-            Assert.True(account.StartHeight >= 0);
+            Assert.That(account.StartHeight, Is.GreaterThanOrEqualTo(0));
             return;
         }
 
-        Assert.True(account.ScanHeight >= 0);
-        Assert.True(account.AccessTime >= 0);
+        Assert.That(account.ScanHeight, Is.GreaterThanOrEqualTo(0));
+        Assert.That(account.AccessTime, Is.GreaterThanOrEqualTo(0));
     }
 
-    private static void TestAccounts(List<MoneroLwsAccount>? accounts, bool request)
+    private static void TestAccounts(List<MoneroLwsAccount> accounts, bool request)
     {
-        Assert.NotNull(accounts);
+        Assert.That(accounts, Is.Not.Null);
         foreach (var account in accounts)
         {
             TestAccount(account, request);
         }
     }
 
-    private static void TestAccounts(List<MoneroLwsAccount>? accounts)
+    private static void TestAccounts(List<MoneroLwsAccount> accounts)
     {
         TestAccounts(accounts, false);
     }
 
-    private static void TestAddressesEqual(List<string>? addresses, List<string>? others)
+    private static void TestAddressesEqual(List<string> addresses, List<string> others)
     {
-        Assert.NotNull(addresses);
-        Assert.NotNull(others);
-        Assert.Equal(addresses.Count, others.Count);
-        for (int i = 0; i < others.Count; i++)
-        {
-            var address = addresses[i];
-            var other = others[i];
-            Assert.Equal(address, other);
-        }
+        Assert.That(addresses, Is.Not.Null);
+        Assert.That(others, Is.Not.Null);
+        Assert.That(others, Is.EqualTo(addresses));
     }
 
     #endregion

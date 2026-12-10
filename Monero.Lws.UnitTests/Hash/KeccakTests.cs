@@ -2,31 +2,31 @@ using System.Text;
 
 using Monero.Lws.Crypto.Hash;
 
-using Org.BouncyCastle.Crypto.Digests;
+using NUnit.Framework;
 
-using Xunit;
+using Org.BouncyCastle.Crypto.Digests;
 
 namespace Monero.Lws.UnitTests.Hash;
 
 public class KeccakTests
 {
-    [Theory]
-    [InlineData("", "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470")]
-    [InlineData("abc", "4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45")]
+    [TestCase("", "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470")]
+    [TestCase("abc", "4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45")]
     public void KnownVectors(string input, string expectedHex) =>
-        Assert.Equal(expectedHex, Convert.ToHexString(Keccak.Hash256(Encoding.ASCII.GetBytes(input))).ToLowerInvariant());
+        Assert.That(
+            Convert.ToHexString(Keccak.Hash256(Encoding.ASCII.GetBytes(input))).ToLowerInvariant(),
+            Is.EqualTo(expectedHex));
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(65)]
-    [InlineData(135)]
-    [InlineData(136)]
-    [InlineData(137)]
-    [InlineData(271)]
-    [InlineData(272)]
-    [InlineData(273)]
-    [InlineData(1000)]
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(65)]
+    [TestCase(135)]
+    [TestCase(136)]
+    [TestCase(137)]
+    [TestCase(271)]
+    [TestCase(272)]
+    [TestCase(273)]
+    [TestCase(1000)]
     public void MatchesBouncyCastle(int length)
     {
         var data = new byte[length];
@@ -37,6 +37,6 @@ public class KeccakTests
         bc.BlockUpdate(data, 0, data.Length);
         bc.DoFinal(expected, 0);
 
-        Assert.Equal(expected, Keccak.Hash256(data));
+        Assert.That(Keccak.Hash256(data), Is.EqualTo(expected));
     }
 }

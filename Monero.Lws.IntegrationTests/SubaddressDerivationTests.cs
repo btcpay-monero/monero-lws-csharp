@@ -3,19 +3,18 @@ using Monero.Lws.IntegrationTests.Utils;
 using Monero.Wallet;
 using Monero.Wallet.Common;
 
-using Xunit;
+using NUnit.Framework;
 
 namespace Monero.Lws.IntegrationTests;
 
-public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsIntegrationTestBase
+public class SubaddressDerivationTests : MoneroLwsIntegrationTestBase
 {
-
-    private void Check(MoneroSubaddressDeriver deriver, string primary, string viewKey,
+    private static void Check(MoneroSubaddressDeriver deriver, string primary, string viewKey,
         uint major, uint minor, string? expected)
     {
         var derived = deriver.Derive(primary, viewKey, major, minor);
-        output.WriteLine($"({major},{minor}) {derived}");
-        Assert.Equal(expected, derived);
+        TestContext.Progress.WriteLine($"({major},{minor}) {derived}");
+        Assert.That(derived, Is.EqualTo(expected));
     }
 
     // wallet-rpc may still be starting when tests begin
@@ -45,7 +44,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsInte
         throw new InvalidOperationException("unreachable");
     }
 
-    [Fact]
+    [Test]
     public async Task DerivedSubaddressesMatchWalletRpc()
     {
         var wallet = await CreateWalletAsync();
@@ -62,7 +61,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsInte
         for (uint minor = 1; minor <= 10; minor++)
         {
             var created = (await wallet.CreateAddress(0, $"a0-{minor}")).Single();
-            Assert.Equal(minor, created.Index);
+            Assert.That(created.Index, Is.EqualTo(minor));
             Check(deriver, primary, viewKey, 0, minor, created.GetAddress());
         }
 
@@ -70,7 +69,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsInte
         for (uint major = 1; major <= 2; major++)
         {
             var acc = await wallet.CreateAccount($"acc-{major}");
-            Assert.Equal(major, acc.AccountIndex);
+            Assert.That(acc.AccountIndex, Is.EqualTo(major));
             Check(deriver, primary, viewKey, major, 0, await wallet.GetAddress(major, 0));
 
             for (uint minor = 1; minor <= 3; minor++)
@@ -81,7 +80,7 @@ public class SubaddressDerivationTests(ITestOutputHelper output) : MoneroLwsInte
         }
     }
 
-    [Fact]
+    [Test]
     public async Task WrongViewKeyIsRejected()
     {
         var wallet = await CreateWalletAsync();
