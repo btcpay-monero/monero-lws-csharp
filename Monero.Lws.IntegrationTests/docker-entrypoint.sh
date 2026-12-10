@@ -8,5 +8,5 @@ dotnet test -c "${CONFIGURATION_NAME}" --no-build -v n \
 
 reportgenerator \
   -reports:"/coverage/integration/coverage.cobertura.xml" \
-  -targetdir:"/coverage" \
+  -targetdir:"/coverage/merged" \
   -reporttypes:"HtmlSummary;Cobertura"

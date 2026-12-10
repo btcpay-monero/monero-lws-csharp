@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
@@ -49,7 +50,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: TestResults/coverage/Cobertura.xml
+          path: coverage/merged/Cobertura.xml
 
       - name: Upload NuGet package
         uses: actions/upload-artifact@v7
