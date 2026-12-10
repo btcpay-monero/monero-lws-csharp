@@ -83,4 +83,10 @@ public class MoneroLwsTransaction
     /// </summary>
     [JsonPropertyName("mixin")]
     public int Mixin { get; set; } = 0;
+
+    [JsonPropertyName("block_hash")]
+    public string? BlockHash { get; set; }   // not sent when Mempool is true; needed for since_tx_block_hash
+
+    [JsonPropertyName("receives")]
+    public List<MoneroLwsReceivedOutput> Receives { get; set; } = [];
 }
