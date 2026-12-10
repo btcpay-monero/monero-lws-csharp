@@ -1,4 +1,6 @@
 using Monero.Lws.Common;
+using Monero.Lws.IntegrationTests.Utils;
+using Monero.Wallet.Common;
 
 using NUnit.Framework;
 
@@ -98,15 +100,54 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
             Assert.That(response.ScannedBlockHeight, Is.GreaterThan(0));
             Assert.That(response.StartHeight, Is.GreaterThanOrEqualTo(0));
             Assert.That(response.BlockchainHeight, Is.GreaterThan(0));
-            if (!response.TotalReceived.Equals("0"))
+            Assert.That(response.SinceTxId, Is.Null);
+
+            if (response.TotalReceived.Equals("0"))
             {
-                Assert.That(response.Transactions, Is.Not.Null.And.Not.Empty);
-                foreach (var tx in response.Transactions)
-                {
-                    TestTransaction(tx);
-                }
+                continue;
+            }
+
+            Assert.That(response.Transactions, Is.Not.Null.And.Not.Empty);
+            foreach (var tx in response.Transactions)
+            {
+                TestTransaction(tx);
+
+                // not requested, so must not be populated
+                Assert.That(tx.Receives, Is.Empty);
             }
         }
+    }
+
+    [Test]
+    public async Task TestGetAddressTxsReceives()
+    {
+        var wallet = Wallets[0];
+        const long amount = 1_000_000_000_000; // 1 XMR
+
+        var hash = await FundWallet(wallet.PrimaryAddress, amount);
+        var tx = await WaitForMinedTx(wallet.PrimaryAddress, wallet.PrivateViewKey, hash);
+
+        Assert.That(tx.TotalReceived, Is.EqualTo(amount.ToString()));
+        Assert.That(tx.Receives, Has.Count.EqualTo(1));
+
+        var received = tx.Receives[0];
+        Assert.That(received, Is.Not.Null);
+        Assert.That(ulong.TryParse(received.Amount, out var receivedAmount), Is.True);
+        Assert.That(receivedAmount, Is.GreaterThan(0));
+        Assert.That(received.PublicKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(received.TxPubKey, Is.Not.Null.And.Not.Empty);
+        Assert.That(received.Index, Is.GreaterThanOrEqualTo(0));
+        Assert.That(received.GlobalIndex, Is.GreaterThanOrEqualTo(0));
+        TestAddressMeta(received.Recipient);
+        Assert.That(received.Amount, Is.EqualTo(amount.ToString()));
+        Assert.That(received.Recipient.MajIndex, Is.EqualTo(0));
+        Assert.That(received.Recipient.MinIndex, Is.EqualTo(0));
+
+        // same tx without receives must not carry them
+        var plain = await Lws.GetAddressTxs(wallet.PrimaryAddress, wallet.PrivateViewKey);
+        var plainTx = plain.Transactions.Find(t => t.Hash == hash);
+        Assert.That(plainTx, Is.Not.Null);
+        Assert.That(plainTx!.Receives, Is.Empty);
     }
 
     [Test]
@@ -178,10 +219,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
     public async Task TestUpsertSubaddrs()
     {
         List<MoneroLwsSubaddrsEntry> subaddrs = [];
-        var entry = new MoneroLwsSubaddrsEntry()
-        {
-            AccountIndex = 1,
-        };
+        var entry = new MoneroLwsSubaddrsEntry { AccountIndex = 1 };
         entry.Ranges.Add([2, 10]);
         subaddrs.Add(entry);
         foreach (var wallet in Wallets)
@@ -197,7 +235,8 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
         foreach (var wallet in Wallets)
         {
             // provision
-            var provisioned = await Lws.ProvisionSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, 0, 20, 1, 1, true);
+            var provisioned =
+                await Lws.ProvisionSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, 0, 20, 1, 1, true);
             TestSubaddrs(provisioned, true, true);
 
             // read back
@@ -302,6 +341,42 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
     }
 
     #region Test Utils
+
+    private static async Task<string> FundWallet(string address, long amount)
+    {
+        var cashCow = TestUtils.GetCashCowWalletRpc();
+        var result = await cashCow.TransferAsync([
+            new TransferDestination { Address = address, Amount = amount }
+        ]);
+
+        await MiningFixture.MineToHeightOffset(7);
+        return result.TxHash;
+    }
+
+    private static async Task<T> WaitFor<T>(Func<Task<T?>> probe, TimeSpan timeout, string what) where T : class
+    {
+        using var cts = new CancellationTokenSource(timeout);
+        while (!cts.IsCancellationRequested)
+        {
+            var result = await probe();
+            if (result != null)
+            {
+                return result;
+            }
+
+            try { await Task.Delay(TimeSpan.FromSeconds(1), cts.Token); }
+            catch (OperationCanceledException) { break; }
+        }
+
+        throw new AssertionException($"Timed out waiting for {what}");
+    }
+
+    private Task<MoneroLwsTransaction> WaitForMinedTx(string address, string viewKey, string hash) =>
+        WaitFor(async () =>
+            {
+                var res = await Lws.GetAddressTxs(address, viewKey, true);
+                return res.Transactions.Find(t => t.Hash == hash && !t.Mempool);
+            }, TimeSpan.FromSeconds(60), $"mined tx {hash}");
 
     private static void TestTransaction(MoneroLwsTransaction tx)
     {

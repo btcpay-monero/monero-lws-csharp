@@ -45,4 +45,10 @@ public class MoneroLwsGetAddressTxsResponse
     /// </summary>
     [JsonPropertyName("transactions")]
     public List<MoneroLwsTransaction> Transactions { get; set; } = [];
+
+    /// <summary>
+    /// Most recent omitted tx. Present only if it was in the request; may differ from the requested value after a reorg.
+    /// </summary>
+    [JsonPropertyName("since_tx_id")]
+    public long? SinceTxId { get; set; }
 }

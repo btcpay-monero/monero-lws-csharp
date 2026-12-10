@@ -167,15 +167,54 @@ public class MoneroLwsService(
     /// <param name="address">Standard address of the wallet.</param>
     /// <param name="viewKey">View key bytes.</param>
     /// <returns></returns>
-    public async Task<MoneroLwsGetAddressTxsResponse> GetAddressTxs(string address, string viewKey)
+    public Task<MoneroLwsGetAddressTxsResponse> GetAddressTxs(string address, string viewKey)
     {
-        var req = new MoneroLwsWalletRequest
+        return GetAddressTxsCore(address, viewKey, false, null, null);
+    }
+
+    /// <summary>
+    /// Returns the wallet's transaction history, optionally including received outputs.
+    /// </summary>
+    /// <param name="address">Standard address of the wallet.</param>
+    /// <param name="viewKey">View key bytes.</param>
+    /// <param name="receives">Include the received outputs (with recipient subaddress) of each tx.</param>
+    /// <returns></returns>
+    public Task<MoneroLwsGetAddressTxsResponse> GetAddressTxs(string address, string viewKey, bool receives)
+    {
+        return GetAddressTxsCore(address, viewKey, receives, null, null);
+    }
+
+    /// <summary>
+    /// Returns only transactions newer than <paramref name="sinceTxId"/>.
+    /// </summary>
+    /// <param name="address">Standard address of the wallet.</param>
+    /// <param name="viewKey">View key bytes.</param>
+    /// <param name="receives">Include the received outputs (with recipient subaddress) of each tx.</param>
+    /// <param name="sinceTxId">Only return txs newer than this one.</param>
+    /// <param name="sinceTxBlockHash">Block hash of <paramref name="sinceTxId"/>, for reorg detection.</param>
+    /// <returns></returns>
+    public Task<MoneroLwsGetAddressTxsResponse> GetAddressTxs(string address, string viewKey, bool receives,
+        long sinceTxId, string sinceTxBlockHash)
+    {
+        return string.IsNullOrEmpty(sinceTxBlockHash)
+            ? throw new ArgumentException("sinceTxBlockHash cannot be empty", nameof(sinceTxBlockHash))
+            : GetAddressTxsCore(address, viewKey, receives, sinceTxId, sinceTxBlockHash);
+    }
+
+    private async Task<MoneroLwsGetAddressTxsResponse> GetAddressTxsCore(string address, string viewKey,
+        bool receives, long? sinceTxId, string? sinceTxBlockHash)
+    {
+        var req = new MoneroLwsGetAddressTxsRequest
         {
             Address = address,
-            ViewKey = viewKey
+            ViewKey = viewKey,
+            Receives = receives,
+            SinceTxId = sinceTxId,
+            SinceTxBlockHash = sinceTxBlockHash
         };
 
-        return await SendCommandAsync<MoneroLwsWalletRequest, MoneroLwsGetAddressTxsResponse>("get_address_txs", req);
+        return await SendCommandAsync<MoneroLwsGetAddressTxsRequest, MoneroLwsGetAddressTxsResponse>(
+            "get_address_txs", req);
     }
 
     /// <summary>
@@ -186,7 +225,7 @@ public class MoneroLwsService(
     /// <returns></returns>
     public async Task<MoneroLwsGetRandomOutsResponse> GetRandomOuts(long count, List<string> amounts)
     {
-        var req = new MoneroLwsGetRandomOutsRequest()
+        var req = new MoneroLwsGetRandomOutsRequest
         {
             Count = count,
             Amounts = amounts
@@ -233,7 +272,7 @@ public class MoneroLwsService(
     /// <returns></returns>
     public async Task<MoneroLwsImportWalletResponse> ImportWallet(string address, string viewKey, long fromHeight)
     {
-        var req = new MoneroLwsImportWalletRequest()
+        var req = new MoneroLwsImportWalletRequest
         {
             Address = address,
             ViewKey = viewKey,
@@ -255,7 +294,7 @@ public class MoneroLwsService(
     public async Task<MoneroLwsLoginResponse> Login(string address, string viewKey, bool createAccount,
         bool generatedLocally)
     {
-        var req = new MoneroLwsLoginRequest()
+        var req = new MoneroLwsLoginRequest
         {
             Address = address,
             ViewKey = viewKey,
@@ -273,7 +312,7 @@ public class MoneroLwsService(
     /// <returns></returns>
     public async Task<MoneroLwsStatusResponse> SubmitRawTx(string tx)
     {
-        var req = new MoneroLwsSubmitRawTxRequest()
+        var req = new MoneroLwsSubmitRawTxRequest
         {
             Tx = tx
         };
@@ -289,7 +328,7 @@ public class MoneroLwsService(
     /// <returns></returns>
     public async Task<MoneroLwsSubaddrs> GetSubaddrs(string address, string viewKey)
     {
-        var req = new MoneroLwsWalletRequest()
+        var req = new MoneroLwsWalletRequest
         {
             Address = address,
             ViewKey = viewKey
@@ -309,7 +348,7 @@ public class MoneroLwsService(
     public async Task<MoneroLwsSubaddrs> UpsertSubaddrs(string address, string viewKey,
         List<MoneroLwsSubaddrsEntry> subaddrs, bool getAll)
     {
-        var req = new MoneroLwsUpsertSubaddrsRequest()
+        var req = new MoneroLwsUpsertSubaddrsRequest
         {
             Address = address,
             ViewKey = viewKey,
@@ -336,7 +375,7 @@ public class MoneroLwsService(
     public async Task<MoneroLwsSubaddrs> ProvisionSubaddrs(string address, string viewKey, long majIndex, long minIndex,
         long majCount, long minCount, bool getAll)
     {
-        var req = new MoneroLwsProvisionSubaddrsRequest()
+        var req = new MoneroLwsProvisionSubaddrsRequest
         {
             Address = address,
             ViewKey = viewKey,
