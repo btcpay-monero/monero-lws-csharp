@@ -27,7 +27,7 @@ services:
       - cashcow
 
   node_1:
-    image: btcpayserver/monero:0.18.5.4
+    image: btcpayserver/monero:0.18.5.5
     container_name: node_1
     command: [
       "monerod",
@@ -55,7 +55,7 @@ services:
       - "18089:18089"
 
   node_2:
-    image: btcpayserver/monero:0.18.5.4
+    image: btcpayserver/monero:0.18.5.5
     container_name: node_2
     command: [
       "monerod",
@@ -115,7 +115,7 @@ services:
       - node_2
 
   cashcow:
-    image: btcpayserver/monero:0.18.5.4
+    image: btcpayserver/monero:0.18.5.5
     container_name: cashcow
     command: [
       "monero-wallet-rpc",
