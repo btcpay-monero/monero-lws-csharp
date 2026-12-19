@@ -21,6 +21,7 @@ public class MiningFixture
             "pact tender degrees zodiac examine sulking ritual nifty tether click possible venomous camp ulcers duplex tunnel joining wanted melting mayor ivory mammal yields zones tether");
         await CashCowWallet.CreateWallet(config);
         await MineAtLeastToHeight(81);
+        await WaitForUnlockedBalance(10_000_000_000_000); // 10 XMR
 
         List<MoneroAccount> moneroAccounts = await CashCowWallet.GetAccounts(true, false, null);
         foreach (MoneroAccount account in moneroAccounts)
@@ -28,6 +29,23 @@ public class MiningFixture
             await TestContext.Progress.WriteLineAsync(
                 $"Wallet's account with index {account.AccountIndex}: total balance {account.Balance}, unlocked balance {account.UnlockedBalance}");
         }
+    }
+
+    private static async Task WaitForUnlockedBalance(ulong minimum)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(90);
+        while (DateTime.UtcNow < deadline)
+        {
+            var accounts = await CashCowWallet.GetAccounts(true, false, null);
+            if (accounts.Any(a => a.UnlockedBalance >= minimum))
+            {
+                return;
+            }
+
+            await Task.Delay(1000);
+        }
+
+        throw new TimeoutException("Cashcow wallet never reported an unlocked balance");
     }
 
     [OneTimeTearDown]

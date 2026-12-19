@@ -10,8 +10,10 @@ services:
       XMR_DAEMON_URI: http://node_1:18089
       TESTS_INCONTAINER: "true"
     depends_on:
-      - lws
-      - cashcow
+      lws:
+        condition: service_started
+      cashcow:
+        condition: service_healthy
     extra_hosts:
       - "tests:127.0.0.1"
     volumes:
@@ -135,6 +137,11 @@ services:
       - "18083:18083"
     depends_on:
       - node_2
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:18083/json_rpc -d '{\"jsonrpc\":\"2.0\",\"id\":\"0\",\"method\":\"get_version\"}' -H 'Content-Type: application/json' || exit 1" ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   xmr_node_1_data:

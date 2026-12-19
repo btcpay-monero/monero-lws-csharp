@@ -1,5 +1,6 @@
 using Monero.Lws.Common;
 using Monero.Lws.IntegrationTests.Utils;
+using Monero.Lws.Response;
 using Monero.Wallet.Common;
 
 using NUnit.Framework;
@@ -225,7 +226,7 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
         foreach (var wallet in Wallets)
         {
             var response = await Lws.UpsertSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, subaddrs, true);
-            TestSubaddrs(response, true, true);
+            TestSubaddrs(response, expectAll: true, expectNew: false);
         }
     }
 
@@ -237,17 +238,30 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
             // provision
             var provisioned =
                 await Lws.ProvisionSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, 0, 20, 1, 1, true);
-            TestSubaddrs(provisioned, true, true);
+            TestSubaddrs(provisioned, expectAll: true, expectNew: false);
 
             // read back
             var response = await Lws.GetSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey);
-            Assert.That(response.NewSubaddrs, Is.Empty);
-            Assert.That(response.AllSubaddrs, Is.Not.Null.And.Not.Empty);
-            foreach (var entry in response.AllSubaddrs)
-            {
-                TestSubaddrsEntry(entry);
-            }
+            TestSubaddrs(response);
         }
+    }
+
+    [Test]
+    public async Task TestSubaddrsGetAllFalse()
+    {
+        var wallet = Wallets[0];
+
+        var provisioned =
+            await Lws.ProvisionSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, 0, 40, 1, 1, false);
+        TestSubaddrs(provisioned, expectAll: false, expectNew: false);
+
+        List<MoneroLwsSubaddrsEntry> subaddrs = [];
+        var entry = new MoneroLwsSubaddrsEntry { AccountIndex = 1 };
+        entry.Ranges.Add([20, 30]);
+        subaddrs.Add(entry);
+
+        var upserted = await Lws.UpsertSubaddrs(wallet.PrimaryAddress, wallet.PrivateViewKey, subaddrs, false);
+        TestSubaddrs(upserted, expectAll: false, expectNew: false);
     }
 
     [Test]
@@ -479,20 +493,48 @@ public class MoneroLwsServiceIntegrationTest : MoneroLwsIntegrationTestBase
         TestAddressMeta(spend.Sender);
     }
 
-    private static void TestSubaddrs(MoneroLwsSubaddrs subaddrs, bool expectNew, bool expectAll)
+    private static void TestSubaddrs(MoneroLwsUpsertSubaddrsResponse response, bool expectAll, bool expectNew = true)
     {
-        Assert.That(subaddrs, Is.Not.Null, "Subaddrs is null");
+        Assert.That(response, Is.Not.Null, "Upsert response is null");
+        TestNewAndAllSubaddrs(response.NewSubaddrs, response.AllSubaddrs, expectNew, expectAll);
+    }
 
+    private static void TestSubaddrs(MoneroLwsProvisionSubaddrsResponse response, bool expectAll, bool expectNew = true)
+    {
+        Assert.That(response, Is.Not.Null, "Provision response is null");
+        TestNewAndAllSubaddrs(response.NewSubaddrs, response.AllSubaddrs, expectNew, expectAll);
+    }
+
+    private static void TestSubaddrs(MoneroLwsGetSubaddrsResponse response)
+    {
+        Assert.That(response, Is.Not.Null, "Get subaddrs response is null");
+        Assert.That(response.AllSubaddrs, Is.Not.Null.And.Not.Empty);
+        TestSubaddrsEntries(response.AllSubaddrs);
+    }
+
+    private static void TestNewAndAllSubaddrs(
+        List<MoneroLwsSubaddrsEntry> newSubaddrs,
+        List<MoneroLwsSubaddrsEntry>? allSubaddrs,
+        bool expectNew,
+        bool expectAll)
+    {
+        Assert.That(newSubaddrs, Is.Not.Null);
         if (expectNew)
         {
-            Assert.That(subaddrs.NewSubaddrs, Is.Not.Null.And.Not.Empty);
-            TestSubaddrsEntries(subaddrs.NewSubaddrs);
+            Assert.That(newSubaddrs, Is.Not.Empty);
         }
+
+        TestSubaddrsEntries(newSubaddrs);
 
         if (expectAll)
         {
-            Assert.That(subaddrs.AllSubaddrs, Is.Not.Null.And.Not.Empty);
-            TestSubaddrsEntries(subaddrs.AllSubaddrs);
+            Assert.That(allSubaddrs, Is.Not.Null.And.Not.Empty);
+            TestSubaddrsEntries(allSubaddrs!);
+        }
+        else
+        {
+            // all_subaddrs must be omitted
+            Assert.That(allSubaddrs, Is.Null);
         }
     }
 
