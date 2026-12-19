@@ -7,6 +7,6 @@ dotnet test -c "${CONFIGURATION_NAME}" --no-build -v n \
   /p:CoverletOutputFormat=cobertura
 
 reportgenerator \
-  -reports:"/coverage/integration/coverage.cobertura.xml" \
+  -reports:"/coverage/unit/coverage.cobertura.xml;/coverage/integration/coverage.cobertura.xml" \
   -targetdir:"/coverage/merged" \
   -reporttypes:"HtmlSummary;Cobertura"

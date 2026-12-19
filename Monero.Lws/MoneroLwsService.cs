@@ -326,7 +326,7 @@ public class MoneroLwsService(
     /// <param name="address">Standard address of the wallet.</param>
     /// <param name="viewKey">View key bytes.</param>
     /// <returns></returns>
-    public async Task<MoneroLwsSubaddrs> GetSubaddrs(string address, string viewKey)
+    public async Task<MoneroLwsGetSubaddrsResponse> GetSubaddrs(string address, string viewKey)
     {
         var req = new MoneroLwsWalletRequest
         {
@@ -334,7 +334,7 @@ public class MoneroLwsService(
             ViewKey = viewKey
         };
 
-        return await SendCommandAsync<MoneroLwsWalletRequest, MoneroLwsSubaddrs>("get_subaddrs", req);
+        return await SendCommandAsync<MoneroLwsWalletRequest, MoneroLwsGetSubaddrsResponse>("get_subaddrs", req);
     }
 
     /// <summary>
@@ -345,7 +345,7 @@ public class MoneroLwsService(
     /// <param name="subaddrs">Subaddresses to upsert.</param>
     /// <param name="getAll">Whether to include all subaddresses in response.</param>
     /// <returns></returns>
-    public async Task<MoneroLwsSubaddrs> UpsertSubaddrs(string address, string viewKey,
+    public async Task<MoneroLwsUpsertSubaddrsResponse> UpsertSubaddrs(string address, string viewKey,
         List<MoneroLwsSubaddrsEntry> subaddrs, bool getAll)
     {
         var req = new MoneroLwsUpsertSubaddrsRequest
@@ -356,7 +356,7 @@ public class MoneroLwsService(
             GetAll = getAll
         };
 
-        return await SendCommandAsync<MoneroLwsUpsertSubaddrsRequest, MoneroLwsSubaddrs>("upsert_subaddrs", req);
+        return await SendCommandAsync<MoneroLwsUpsertSubaddrsRequest, MoneroLwsUpsertSubaddrsResponse>("upsert_subaddrs", req);
     }
 
     /// <summary>
@@ -372,7 +372,7 @@ public class MoneroLwsService(
     /// <param name="minCount">Number of minor subaddresses to provision.</param>
     /// <param name="getAll">Whether to include all subaddresses in response.</param>
     /// <returns></returns>
-    public async Task<MoneroLwsSubaddrs> ProvisionSubaddrs(string address, string viewKey, long majIndex, long minIndex,
+    public async Task<MoneroLwsProvisionSubaddrsResponse> ProvisionSubaddrs(string address, string viewKey, long majIndex, long minIndex,
         long majCount, long minCount, bool getAll)
     {
         var req = new MoneroLwsProvisionSubaddrsRequest
@@ -386,7 +386,7 @@ public class MoneroLwsService(
             GetAll = getAll
         };
 
-        return await SendCommandAsync<MoneroLwsProvisionSubaddrsRequest, MoneroLwsSubaddrs>("provision_subaddrs", req);
+        return await SendCommandAsync<MoneroLwsProvisionSubaddrsRequest, MoneroLwsProvisionSubaddrsResponse>("provision_subaddrs", req);
     }
 
     #region Administration
